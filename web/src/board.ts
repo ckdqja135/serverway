@@ -1,4 +1,5 @@
 import type { Dot, GameClient } from './client'
+import { local } from './orient'
 import { getPref } from './prefs'
 import { API, CACHE, DB, SOURCE, isThreat, nodeName, type GLink, type GNode, type Selection, type Tool, type Area } from './types'
 
@@ -194,7 +195,7 @@ export class Board {
 
   // 입력
 
-  private pos(e: PointerEvent) { const r = this.cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top } }
+  private pos(e: PointerEvent) { return local(e.clientX, e.clientY) } // 판은 앱의 왼쪽 위에서 시작한다
   private nodeAt(px: number, py: number, extra = 0.18) {
     let best: GNode | null = null, bd = Infinity
     for (const n of this.game.nodes.values()) {

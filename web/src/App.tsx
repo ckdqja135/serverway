@@ -2,6 +2,7 @@ import { Database, DatabaseZap, Hexagon, Maximize2, MousePointer2, Play, ScrollT
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Board, type Hint } from './board'
 import { GameClient } from './client'
+import { box } from './orient'
 import { API, CACHE, DB, FAULT_TEXT, SOURCE, isThreat, nodeName, type Fault, type Selection, type Tool } from './types'
 import { Boosts, News } from './ui/Growth'
 import { Hud } from './ui/Hud'
@@ -85,12 +86,13 @@ function Play1({ g, onHome, onLearned: learnedAs }: { g: GameClient; onHome: () 
   const hold = useRef({ key: '', top: 0, low: 0 })
   useEffect(() => {
     if (!board.current) return
-    const edge = (q: string) => document.querySelector(q)?.getBoundingClientRect()
-    const key = `${window.innerWidth} ${g.resets} ${!!lesson} ${tips}`
+    const at = (q: string) => { const el = document.querySelector(q); return el ? box(el) : undefined }
+    const app = document.getElementById('root')!, W = app.clientWidth, H = app.clientHeight // 화면을 돌렸으면 돌린 뒤의 크기
+    const key = `${W} ${g.resets} ${!!lesson} ${tips}`
     if (hold.current.key !== key) hold.current = { key, top: lesson || tips ? TIP_ROOM : 0, low: 0 }
-    const top = edge('.lesson'), low = edge('.pausebar'), tall = window.innerHeight > window.innerWidth
+    const top = at('.lesson'), low = at('.pausebar'), tall = H > W
     if (top) hold.current.top = Math.max(hold.current.top, top.bottom + 6)
-    if (low && tall) hold.current.low = Math.max(hold.current.low, window.innerHeight - low.top + 6)
+    if (low && tall) hold.current.low = Math.max(hold.current.low, H - low.top + 6)
     board.current.cover = hold.current.top
     board.current.under = hold.current.low
   })

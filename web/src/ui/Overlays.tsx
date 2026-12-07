@@ -1,6 +1,7 @@
 import { ArrowRight, BookOpen, Check, ChevronLeft, ChevronRight, CircleX, Coins, Flag, Database, Gauge, HardDrive, HeartPulse, House, Image as ImageIcon, Layers, Play, RotateCcw, ServerCog, Share2, Shuffle, ShieldAlert, SkipForward, Trophy, Timer, Waypoints, X, Zap } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { GameClient } from '../client'
+import { local } from '../orient'
 import { FAIL, FAULT_TEXT, HARD_UNLOCK, bestKey, clockText, isThreat, loadBest, revenueText, type Best, type Result } from '../types'
 import { LOCAL } from '../wire'
 import { Boosts } from './Growth'
@@ -230,13 +231,13 @@ export function Help({ g, onClose }: { g: GameClient; onClose: () => void }) {
     return () => window.removeEventListener('keydown', key)
   }, [page])
   const flick = (e: { clientX: number; clientY: number }) => {
-    const s = swipe.current, dx = s ? e.clientX - s.x : 0, dy = s ? e.clientY - s.y : 0
+    const s = swipe.current, p = local(e.clientX, e.clientY), dx = s ? p.x - s.x : 0, dy = s ? p.y - s.y : 0
     swipe.current = null
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(page + (dx < 0 ? 1 : -1))
   }
   return (
     <div className="veil" role="dialog" aria-modal aria-label="게임 규칙과 조작법" onClick={onClose}>
-      <div className="modal help" onClick={(e) => e.stopPropagation()} onPointerDown={(e) => { swipe.current = { x: e.clientX, y: e.clientY } }} onPointerUp={flick}>
+      <div className="modal help" onClick={(e) => e.stopPropagation()} onPointerDown={(e) => { swipe.current = local(e.clientX, e.clientY) }} onPointerUp={flick}>
         <button className="x" onClick={onClose} aria-label="닫기" autoFocus><X size={16} /></button>
         <div className="pages" data-dir={dir} ref={body}>
           {pages.map(([title, body], i) => <section key={title} className={i === page ? 'on' : ''}><h2>{title}</h2>{body}</section>)}
